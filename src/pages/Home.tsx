@@ -8,18 +8,56 @@ export const Home: React.FC = () => {
   const [dob, setDob] = useState('');
   const [errors, setErrors] = useState<{ email?: string; dob?: string }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-
   useEffect(() => {
-    // Landing page SEO optimization
-    document.title = "AgenticX Certificate & Verification Portal | Best Software Training Institute in Kollam";
-    
-    let metaDescription = document.querySelector('meta[name="description"]');
-    if (!metaDescription) {
-      metaDescription = document.createElement('meta');
-      metaDescription.setAttribute('name', 'description');
-      document.head.appendChild(metaDescription);
+  // Page title
+    document.title =
+      "AgenticX Certificate & Verification Portal | Best Software Training Institute in Kollam";
+
+  // Helper to create/update meta tags
+    const setMeta = (name: string, content: string) => {
+      let meta = document.querySelector(
+        `meta[name="${name}"]`
+      )   as HTMLMetaElement | null;
+
+      if (!meta) {
+        meta = document.createElement("meta");
+        meta.setAttribute("name", name);
+        document.head.appendChild(meta);
+      }
+
+      meta.setAttribute("content", content);
+    };
+
+  // Meta description
+    setMeta(
+      "description",
+      "Verify AgenticX course completion certificates and internship credentials online. AgenticX Knowledge Solutions is a software training institute in Kollam, Kerala offering AI, Data Science, Full Stack Development and Cyber Security training."
+    );
+
+  // Search engine indexing
+    setMeta("robots", "index, follow");
+
+  // Keywords
+    setMeta(
+      "keywords",
+      "Best Software Training Institute in Kollam, software training institute Kollam, AgenticX, AgenticX certificate verification, certificate verification Kollam, internship certificate verification, AI course Kollam, Data Science course Kollam, Full Stack Development course Kollam, Cyber Security training Kollam"
+    );
+
+  // Canonical URL
+    let canonical = document.querySelector(
+     'link[rel="canonical"]'
+    )   as HTMLLinkElement | null;
+
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.setAttribute("rel", "canonical");
+      document.head.appendChild(canonical);
     }
-    metaDescription.setAttribute('content', 'Verify course completion certificates and student internship credentials from AgenticX Knowledge Solutions, the leading software and IT training academy in Kollam, Kerala.');
+
+    canonical.setAttribute(
+     "href",
+      "https://certificate.agenticx.co.in/"
+   );
   }, []);
 
   const validate = (): boolean => {
@@ -169,7 +207,7 @@ export const Home: React.FC = () => {
         <span className="footer-company">
           © {new Date().getFullYear()} AgenticX Knowledge Solutions. All rights reserved.
         </span>
-        <span className="footer-developer">
+        {/* <span className="footer-developer">
           Developed by{' '}
           <a 
             href="https://github.com/fazilyousuf" 
@@ -180,7 +218,7 @@ export const Home: React.FC = () => {
             Muhammad Fazil
           </a>{' '}
           for AgenticX
-        </span>
+        </span> */}
         <a 
           href="https://www.agenticx.co.in" 
           target="_blank" 
