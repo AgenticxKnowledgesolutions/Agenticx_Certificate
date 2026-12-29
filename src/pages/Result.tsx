@@ -8,9 +8,12 @@ import { BrandingSection } from '../components/BrandingSection';
 export const Result: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [certificate, setCertificate] = useState<Certificate | null>(null);
+  const [certificates, setCertificates] = useState<Certificate[]>([]);
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const certificate = certificates[selectedIndex] ?? null;
 
   const state = location.state as { email?: string; dob?: string } | null;
   const email = state?.email;
@@ -27,8 +30,9 @@ export const Result: React.FC = () => {
       try {
         setLoading(true);
         setError(null);
-        const data = await apiService.fetchCertificate(email, dob);
-        setCertificate(data);
+        setSelectedIndex(0);
+        const data = await apiService.fetchAllCertificates(email, dob);
+        setCertificates(data);
       } catch (err: any) {
         console.error('Error fetching certificate:', err);
         setError(err.message || 'An error occurred while fetching the certificate');
@@ -60,28 +64,36 @@ export const Result: React.FC = () => {
     document.body.removeChild(link);
   };
 
-  const getCandidateName = () => {
-    return certificate?.candidate_name || certificate?.name || 'N/A';
+  const getCertCourseName = (cert: Certificate | null) => {
+    return cert?.course_name || cert?.course || 'N/A';
   };
 
-  const getCourseName = () => {
-    return certificate?.course_name || certificate?.course || 'N/A';
-  };
-
-  const getCompletionDate = () => {
-    if (certificate?.completion_date_formatted) return certificate.completion_date_formatted;
-    if (certificate?.completion_date) {
+  const formatCompletionDate = (cert: Certificate | null): string | null => {
+    if (cert?.completion_date_formatted) return cert.completion_date_formatted;
+    if (cert?.completion_date) {
       try {
-        return new Date(certificate.completion_date).toLocaleDateString('en-US', {
+        return new Date(cert.completion_date).toLocaleDateString('en-US', {
           year: 'numeric',
           month: 'long',
           day: 'numeric',
         });
       } catch {
-        return certificate.completion_date;
+        return cert.completion_date;
       }
     }
-    return 'N/A';
+    return null;
+  };
+
+  const getCandidateName = () => {
+    return certificate?.candidate_name || certificate?.name || 'N/A';
+  };
+
+  const getCourseName = () => {
+    return getCertCourseName(certificate);
+  };
+
+  const getCompletionDate = () => {
+    return formatCompletionDate(certificate) || 'N/A';
   };
 
   // Rendering Loader State
@@ -169,6 +181,41 @@ export const Result: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {/* Multi-certificate selector */}
+        {certificates.length > 1 && (
+          <div className="cert-selector-section">
+            <div className="cert-selector-header">
+              <span className="cert-selector-title">
+                Your Certificates ({certificates.length})
+              </span>
+              <span className="cert-selector-hint">
+                Select a credential to preview or download
+              </span>
+            </div>
+            <div className="cert-selector-grid">
+              {certificates.map((cert, index) => {
+                const certDate = formatCompletionDate(cert);
+                const isSelected = index === selectedIndex;
+                return (
+                  <button
+                    key={cert.id || index}
+                    type="button"
+                    onClick={() => setSelectedIndex(index)}
+                    className={`cert-selector-card ${isSelected ? 'active' : ''}`}
+                    aria-pressed={isSelected}
+                  >
+                    <span className="cert-selector-course">{getCertCourseName(cert)}</span>
+                    <div className="cert-selector-meta">
+                      {certDate && <span className="cert-selector-date">{certDate}</span>}
+                      {cert.id && <span className="cert-selector-id">ID: {cert.id}</span>}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Certificate Preview (iframe / fallback layout) */}
         <div className="certificate-preview-box">

@@ -50,6 +50,42 @@ export const apiService = {
   },
 
   /**
+   * Fetches all certificates for a user using email and date of birth
+   */
+  async fetchAllCertificates(email: string, dob: string): Promise<Certificate[]> {
+    const url = `${BASE_URL}/api/v1/certificates/fetch-all`;
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email, dob }),
+    });
+
+    if (response.status === 404) {
+      throw new Error('No certificate found');
+    }
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.detail || errorData.message || 'Failed to fetch certificate');
+    }
+
+    const data = await response.json();
+    const items: Certificate[] = Array.isArray(data)
+      ? data
+      : Array.isArray(data?.certificates)
+        ? data.certificates
+        : [];
+
+    return items.map((item) => ({
+      ...item,
+      id: item.certificate_id || item.id,
+    }));
+  },
+
+  /**
    * Verifies certificate authenticity using its unique ID or a secure JWT token
    */
   async verifyCertificate(certificateIdOrToken: string, isToken: boolean = false): Promise<Certificate> {
